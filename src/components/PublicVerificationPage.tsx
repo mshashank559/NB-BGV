@@ -271,7 +271,6 @@ export const PublicVerificationPage: React.FC<PublicVerificationPageProps> = ({
           .from('bgv_requests')
           .update({
             response_details: { ...nonSensitive, poshSection: poshSectionPayload },
-            posh_section: poshSectionPayload,
             status: 'Draft',
           })
           .eq('id', matchedRequest.id);

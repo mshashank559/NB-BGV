@@ -2,6 +2,50 @@ import type { BGVRequest, UserItem } from '../types';
 import { supabase } from '../lib/supabase';
 
 const STORAGE_KEY = 'netbounce_bgv_requests';
+const UNSUPPORTED_COLUMNS_KEY = 'nb_bgv_unsupported_columns';
+
+// Columns that do not exist yet in the live Supabase table are detected
+// automatically and skipped so sync never fails with HTTP 400.
+const unsupportedColumns = new Set<string>();
+try {
+  const saved = localStorage.getItem(UNSUPPORTED_COLUMNS_KEY);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (Array.isArray(parsed)) parsed.forEach((c: string) => unsupportedColumns.add(c));
+  }
+} catch {}
+
+let pendingWrites = 0;
+
+function markUnsupportedColumns(cols: string[]) {
+  cols.forEach((c) => unsupportedColumns.add(c));
+  try {
+    localStorage.setItem(UNSUPPORTED_COLUMNS_KEY, JSON.stringify([...unsupportedColumns]));
+  } catch {}
+}
+
+function stripUnsupportedColumns<T extends Record<string, any>>(row: T): T {
+  if (unsupportedColumns.size === 0) return row;
+  const copy: any = { ...row };
+  unsupportedColumns.forEach((c) => delete copy[c]);
+  return copy;
+}
+
+function extractMissingColumns(message: string): string[] {
+  const found = new Set<string>();
+  const patterns = [
+    /Could not find the '([^']+)' column/gi,
+    /column "?([a-zA-Z_]+)"? of relation/gi,
+    /column\s+"?(?:[a-zA-Z_]+\.)?([a-zA-Z_]+)"?\s+does not exist/gi,
+  ];
+  patterns.forEach((re) => {
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(message)) !== null) {
+      if (m[1]) found.add(m[1]);
+    }
+  });
+  return [...found];
+}
 
 // Convert DB snake_case row to frontend BGVRequest
 export function rowToRequest(row: any): BGVRequest {
@@ -23,7 +67,7 @@ export function rowToRequest(row: any): BGVRequest {
     customReasonForLeaving: row.custom_reason_for_leaving,
     noticePeriod: row.notice_period || 'Served',
     remarks: row.remarks,
-    poshSection: row.posh_section,
+    poshSection: row.posh_section || row.response_details?.poshSection,
     experienceLetterName: row.experience_letter_name,
     experienceLetterUrl: row.experience_letter_url,
     status: row.status,
@@ -100,14 +144,34 @@ export function setStoredRequests(requests: BGVRequest[]): void {
 
     // 2. Sync with Supabase PostgreSQL in background
     if (requests.length > 0) {
-      const rows = requests.map(requestToRow);
-      Promise.resolve(supabase.from('bgv_requests').upsert(rows, { onConflict: 'id' }))
-        .then((res: any) => {
-          if (res?.error) {
-            console.warn('Supabase sync note:', res.error.message);
+      pendingWrites++;
+      (async () => {
+        try {
+          let rows: Record<string, any>[] = requests.map((r) =>
+            stripUnsupportedColumns(requestToRow(r) as Record<string, any>)
+          );
+          for (let attempt = 0; attempt < 8; attempt++) {
+            const res: any = await supabase
+              .from('bgv_requests')
+              .upsert(rows, { onConflict: 'id' });
+            if (!res?.error) return;
+
+            const missing = extractMissingColumns(res.error.message || '').filter(
+              (c) => !unsupportedColumns.has(c)
+            );
+            if (missing.length === 0) {
+              console.warn('Supabase sync note:', res.error.message);
+              return;
+            }
+            markUnsupportedColumns(missing);
+            rows = rows.map((r) => stripUnsupportedColumns(r));
           }
-        })
-        .catch(() => {});
+        } catch (e) {
+          console.warn('Supabase sync failed:', e);
+        } finally {
+          pendingWrites = Math.max(0, pendingWrites - 1);
+        }
+      })();
     }
   } catch (e) {
     console.error('Failed to store requests:', e);
@@ -183,22 +247,40 @@ export async function submitVerificationResponse(
   try {
     const respondedAt = responseData.submittedAt || new Date().toISOString();
     const poshSection = (responseData as any).poshSection ?? null;
-    const updatePayload: Record<string, any> = {
+    let updatePayload: Record<string, any> = {
       status: 'Responded',
       responded_at: respondedAt,
       response_details: responseData,
     };
-    if (poshSection) {
+    if (poshSection && !unsupportedColumns.has('posh_section')) {
       updatePayload.posh_section = poshSection;
     }
-    const { error } = await supabase
-      .from('bgv_requests')
-      .update(updatePayload)
-      .eq('id', requestId);
 
-    if (error) {
-      console.error('Supabase response update error:', error.message);
-      return false;
+    pendingWrites++;
+    try {
+      let saved = false;
+      for (let attempt = 0; attempt < 6; attempt++) {
+        updatePayload = stripUnsupportedColumns(updatePayload);
+        const { error } = await supabase
+          .from('bgv_requests')
+          .update(updatePayload)
+          .eq('id', requestId);
+        if (!error) {
+          saved = true;
+          break;
+        }
+        const missing = extractMissingColumns(error.message || '').filter(
+          (c) => !unsupportedColumns.has(c)
+        );
+        if (missing.length === 0) {
+          console.error('Supabase response update error:', error.message);
+          return false;
+        }
+        markUnsupportedColumns(missing);
+      }
+      if (!saved) return false;
+    } finally {
+      pendingWrites = Math.max(0, pendingWrites - 1);
     }
 
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -231,6 +313,8 @@ export async function submitVerificationResponse(
 
 // Fetch latest requests directly from Supabase and sync local storage
 export async function syncFromSupabase(): Promise<BGVRequest[] | null> {
+  // Don't overwrite local state while a write is still in flight
+  if (pendingWrites > 0) return null;
   try {
     const { data, error } = await supabase
       .from('bgv_requests')
@@ -238,7 +322,29 @@ export async function syncFromSupabase(): Promise<BGVRequest[] | null> {
       .order('created_at', { ascending: false });
 
     if (!error && Array.isArray(data)) {
-      const converted = data.map(rowToRequest);
+      const localList = getStoredRequests();
+      const localById = new Map(localList.map((r) => [r.id, r]));
+      const converted = data.map(rowToRequest).map((req) => {
+        const local = localById.get(req.id);
+        if (!local || unsupportedColumns.size === 0) return req;
+        const merged = { ...req };
+        if (unsupportedColumns.has('employee_phone') && !merged.employeePhone) {
+          merged.employeePhone = local.employeePhone;
+        }
+        if (unsupportedColumns.has('last_drawn_salary') && !merged.lastDrawnSalary) {
+          merged.lastDrawnSalary = local.lastDrawnSalary;
+        }
+        if (unsupportedColumns.has('custom_reason_for_leaving') && !merged.customReasonForLeaving) {
+          merged.customReasonForLeaving = local.customReasonForLeaving;
+        }
+        if (unsupportedColumns.has('remarks') && !merged.remarks) {
+          merged.remarks = local.remarks;
+        }
+        if (unsupportedColumns.has('posh_section') && !merged.poshSection) {
+          merged.poshSection = local.poshSection;
+        }
+        return merged;
+      });
       const serialized = JSON.stringify(converted);
       const previous = localStorage.getItem(STORAGE_KEY);
       if (previous !== serialized) {
