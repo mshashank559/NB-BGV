@@ -239,7 +239,14 @@ export const PublicVerificationPage: React.FC<PublicVerificationPageProps> = ({
   }, [matchedRequest]);
 
   useEffect(() => {
+    if (matchedRequest?.status === 'Responded') {
+      setIsSubmitted(true);
+    }
+  }, [matchedRequest?.status]);
+
+  useEffect(() => {
     if (!matchedRequest) return;
+    if (matchedRequest.status === 'Responded' || isSubmitted) return;
 
     const handleSave = async () => {
       const nonSensitive = {
@@ -267,13 +274,21 @@ export const PublicVerificationPage: React.FC<PublicVerificationPageProps> = ({
 
       try {
         const { supabase } = await import('../lib/supabase');
-        const { error } = await supabase
+        const basePayload = {
+          response_details: { ...nonSensitive, poshSection: poshSectionPayload },
+        };
+        let { error } = await supabase
           .from('bgv_requests')
-          .update({
-            response_details: { ...nonSensitive, poshSection: poshSectionPayload },
-            status: 'Draft',
-          })
+          .update({ ...basePayload, posh_section: poshSectionPayload })
           .eq('id', matchedRequest.id);
+        // Fallback if posh_section column is not present in the DB schema yet
+        if (error && /posh_section|column/i.test(error.message || '')) {
+          const retry = await supabase
+            .from('bgv_requests')
+            .update(basePayload)
+            .eq('id', matchedRequest.id);
+          error = retry.error;
+        }
         if (error) throw error;
         setAutoSaveStatus('saved');
         setTimeout(() => setAutoSaveStatus('idle'), 1500);
@@ -286,7 +301,7 @@ export const PublicVerificationPage: React.FC<PublicVerificationPageProps> = ({
     setAutoSaveStatus('saving');
     const timer = setTimeout(handleSave, 1000);
     return () => clearTimeout(timer);
-  }, [currentStep, confirmed, rehireEligibility, remarks, verifierName, verifierDesignation, verifierEmail, verifierPhone, consentChecked, q1, q2, q3, q4, q5, behaviouralComment, matchedRequest?.id, poshHasConcern, poshDisciplinaryAction, poshResponsibleAction, poshHandledBy]);
+  }, [currentStep, confirmed, rehireEligibility, remarks, verifierName, verifierDesignation, verifierEmail, verifierPhone, consentChecked, q1, q2, q3, q4, q5, behaviouralComment, matchedRequest?.id, matchedRequest?.status, isSubmitted, poshHasConcern, poshDisciplinaryAction, poshResponsibleAction, poshHandledBy]);
 
   useEffect(() => {
     if (matchedRequest) return;

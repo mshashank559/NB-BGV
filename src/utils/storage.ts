@@ -2,26 +2,19 @@ import type { BGVRequest, UserItem } from '../types';
 import { supabase } from '../lib/supabase';
 
 const STORAGE_KEY = 'netbounce_bgv_requests';
-const UNSUPPORTED_COLUMNS_KEY = 'nb_bgv_unsupported_columns';
 
-// Columns that do not exist yet in the live Supabase table are detected
-// automatically and skipped so sync never fails with HTTP 400.
+// Columns that do not exist in the Supabase table (if any) are detected
+// automatically at runtime and skipped so sync never fails with HTTP 400.
+// Kept in-memory only so a schema migration takes effect on next page load.
 const unsupportedColumns = new Set<string>();
 try {
-  const saved = localStorage.getItem(UNSUPPORTED_COLUMNS_KEY);
-  if (saved) {
-    const parsed = JSON.parse(saved);
-    if (Array.isArray(parsed)) parsed.forEach((c: string) => unsupportedColumns.add(c));
-  }
+  localStorage.removeItem('nb_bgv_unsupported_columns');
 } catch {}
 
 let pendingWrites = 0;
 
 function markUnsupportedColumns(cols: string[]) {
   cols.forEach((c) => unsupportedColumns.add(c));
-  try {
-    localStorage.setItem(UNSUPPORTED_COLUMNS_KEY, JSON.stringify([...unsupportedColumns]));
-  } catch {}
 }
 
 function stripUnsupportedColumns<T extends Record<string, any>>(row: T): T {
