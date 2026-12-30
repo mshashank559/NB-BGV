@@ -22,8 +22,13 @@ CREATE TABLE IF NOT EXISTS public.bgv_requests (
     employment_end_date TEXT NOT NULL,                       -- Tenure end date
     designation TEXT NOT NULL,                               -- Designation held at past employer
     ctc TEXT,                                                -- Declared CTC package
+    last_drawn_salary TEXT,                                  -- Optional: Last drawn salary
     reason_for_leaving TEXT,                                 -- Reason (Resigned, Career growth, etc.)
+    custom_reason_for_leaving TEXT,                          -- Optional: Custom reason text
     notice_period TEXT DEFAULT 'Served',                     -- Notice period status
+    employee_phone TEXT,                                     -- Optional: Employee phone (not mandatory)
+    remarks TEXT,                                            -- Optional: Remarks / additional explanation
+    posh_section JSONB,                                      -- Optional: POSH & Disciplinary (confidential, restricted)
     experience_letter_name TEXT,                             -- Name of uploaded PDF
     experience_letter_url TEXT,                              -- Public/Signed storage URL for PDF
     status TEXT NOT NULL DEFAULT 'Draft',                    -- Draft | Sent | Opened | Responded | Expired | Cancelled
@@ -31,7 +36,7 @@ CREATE TABLE IF NOT EXISTS public.bgv_requests (
     sent_at TIMESTAMPTZ,                                     -- Email dispatch timestamp
     opened_at TIMESTAMPTZ,                                   -- Timestamp when verifier opened link
     responded_at TIMESTAMPTZ,                                -- Timestamp when verifier submitted
-    email_details JSONB,                                     -- Subject, recipient, CC list, personal note
+    email_details JSONB,                                     -- Subject, recipient, CC list, personal note, company policy
     response_details JSONB                                   -- Ratings, remarks, verifier name, phone, rehire status
 );
 
@@ -47,9 +52,10 @@ CREATE TABLE IF NOT EXISTS public.hr_users (
     id TEXT PRIMARY KEY,                                     -- e.g. 'usr-1'
     name TEXT NOT NULL,                                      -- Full Name
     email TEXT UNIQUE NOT NULL,                              -- Official email address
-    role TEXT NOT NULL DEFAULT 'HR Specialist',              -- HR Admin | HR Specialist | Verifier Lead
+    role TEXT NOT NULL DEFAULT 'HR Specialist',              -- HR Admin | HR Specialist | Verifier Lead | Compliance Officer
     status TEXT NOT NULL DEFAULT 'Active',                   -- Active | Inactive
     avatar TEXT,                                             -- Profile photo URL
+    authorized_for_posh BOOLEAN DEFAULT FALSE,               -- Can view POSH & Disciplinary section
     created_at TIMESTAMPTZ DEFAULT NOW()                     -- Onboarding date
 );
 

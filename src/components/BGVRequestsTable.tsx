@@ -31,6 +31,7 @@ interface BGVRequestsTableProps {
   onSelectStatus?: (status: 'All' | BGVStatus) => void;
   onViewDetails: (request: BGVRequest) => void;
   onEditDraft?: (request: BGVRequest) => void;
+  canEdit?: boolean;
   onSendReminder: (request: BGVRequest) => void;
   onOpenEmployerForm: (request: BGVRequest) => void;
   onDownloadEmailPDF: (request: BGVRequest) => void;
@@ -47,6 +48,7 @@ export const BGVRequestsTable: React.FC<BGVRequestsTableProps> = ({
   onSelectStatus,
   onViewDetails,
   onEditDraft,
+  canEdit = false,
   onSendReminder,
   onOpenEmployerForm,
   onDownloadEmailPDF,
@@ -426,8 +428,8 @@ export const BGVRequestsTable: React.FC<BGVRequestsTableProps> = ({
                         <Copy className="w-3.5 h-3.5" />
                       </button>
 
-                      {/* Edit candidate details without creating duplicates */}
-                      {onEditDraft && (
+                      {/* Edit candidate details without creating duplicates - authorized users only */}
+                      {onEditDraft && canEdit && (
                         <button
                           onClick={() => onEditDraft(req)}
                           title="Edit Candidate Verification Details"

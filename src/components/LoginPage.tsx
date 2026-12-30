@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, AlertCircle, KeyRound } from 'lucide-react';
-import { CloudShader } from './ui/cloud-shader';
 
 interface LoginPageProps {
-  onLoginSuccess: () => void;
+  onLoginSuccess: (email: string, role: string) => void;
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
@@ -39,7 +38,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
     if (isHrEmail && cleanPass === 'BGV@123') {
       setIsLoading(true);
       setTimeout(() => {
-        onLoginSuccess();
+        onLoginSuccess(cleanEmail, 'HR Admin');
       }, 400);
     } else {
       setErrorMessage('Invalid credentials. Use official HR email and password (BGV@123).');
@@ -54,18 +53,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
   return (
     <div className="relative min-h-screen w-full font-sans text-white overflow-hidden flex items-center justify-center selection:bg-blue-500/30">
-      {/* 1. Dynamic Blue Sky & Cloud Shader Background */}
-      <div className="fixed inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
-        <CloudShader
-          className="w-full h-full"
-          speed={0.85}
-          count={6}
-          cloudColor="#fbf8f2"
-          skyTopColor="#3876ba"
-          skyBottomColor="#8cbfe8"
-        />
-      </div>
-
       {/* 2. Splash Screen: Center Logo Only (No Background Card or Text) */}
       <AnimatePresence>
         {introState === 'splash' && (
@@ -104,7 +91,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             />
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-sky-300 border border-white/15 text-[10.5px] font-extrabold uppercase tracking-wider backdrop-blur-md mb-2">
               <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
-              HR Operations Access
+              HR Department Access
             </div>
             <h1 className="text-2xl font-black tracking-tight text-white drop-shadow-sm">
               BGV Portal Sign In

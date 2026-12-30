@@ -103,7 +103,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab, req
           />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-slate-900 truncate">Neha Kapoor</p>
-            <p className="text-[10px] text-slate-500 truncate">HR Operations Head</p>
+            <p className="text-[10px] text-slate-500 truncate">HR Department Head</p>
           </div>
         </div>
       </div>

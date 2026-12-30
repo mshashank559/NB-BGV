@@ -5,6 +5,21 @@
   * {
     box-sizing: border-box;
   }
+
+  /* ============================================
+     CENTRAL BRANDING CONFIG - Netbounce Placements LLP
+     Change colours, fonts, logo here once - applied everywhere
+     ============================================ */
+  :root {
+    --nb-primary: #0f172a;
+    --nb-secondary: #2563eb;
+    --nb-accent: #3b82f6;
+    --nb-bg: #0f172a;
+    --nb-text: #f8fafc;
+    --nb-font: "Manrope Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --nb-logo: /netbounce-logo.png;
+  }
+
   html, body {
     margin: 0;
     padding: 0;
@@ -12,9 +27,9 @@
     width: 100%;
     overflow-x: hidden;
     overflow-y: auto;
-    font-family: "Manrope Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: #3876ba;
-    color: #0f172a;
+    font-family: var(--nb-font);
+    background-color: var(--nb-bg);
+    color: var(--nb-text);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";

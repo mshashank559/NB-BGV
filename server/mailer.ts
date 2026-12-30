@@ -26,6 +26,9 @@ export interface SendVerificationEmailParams {
   designation: string;
   verificationLink: string;
   personalNote?: string;
+  companyPolicy?: string;
+  ccInitiator?: boolean;
+  shreyasSasiEmail?: string;      // From settings - always in CC
 }
 
 export async function sendVerificationEmail({
@@ -40,8 +43,43 @@ export async function sendVerificationEmail({
   designation,
   verificationLink,
   personalNote,
+  companyPolicy,
+  ccInitiator,
+  shreyasSasiEmail,
 }: SendVerificationEmailParams) {
-  const htmlContent = `
+  // Build CC list: always include Shreyas Sasi, plus initiator if requested
+  const finalCC: string[] = [];
+  if (cc && cc.length) {
+    cc.forEach((email) => {
+      if (email && !finalCC.includes(email)) finalCC.push(email);
+    });
+  }
+  // Always add Shreyas Sasi to CC (no duplicates)
+  if (shreyasSasiEmail && !finalCC.includes(shreyasSasiEmail)) {
+    finalCC.push(shreyasSasiEmail);
+  }
+  // CC initiator (HR Department) if requested
+  if (ccInitiator) {
+    const initiatorEmail = process.env.SMTP_USER || 'bgv@netbounceplacement.com';
+    if (!finalCC.includes(initiatorEmail)) {
+      finalCC.push(initiatorEmail);
+    }
+  }
+
+  const fromEmail = process.env.SMTP_USER || 'bgv@netbounceplacement.com';
+  const mailOptions: SendMailOptions = {
+    from: `"HR Department" <${fromEmail}>`,
+    to,
+    cc: finalCC.length ? finalCC : undefined,
+    subject,
+    html: htmlContent(),
+  };
+
+  const info = await transporter.sendMail(mailOptions);
+  return info;
+
+  function htmlContent(): string {
+    return `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -102,12 +140,6 @@ export async function sendVerificationEmail({
     .body-content {
       padding: 36px 32px;
       background: #ffffff;
-    }
-    .salutation {
-      font-size: 17px;
-      font-weight: 800;
-      color: #0f172a;
-      margin-bottom: 12px;
     }
     .intro-p {
       font-size: 13.5px;
@@ -223,7 +255,7 @@ export async function sendVerificationEmail({
   <div class="wrapper">
     <div class="header-dark" style="background-color: #3876ba; background-image: url('https://images.unsplash.com/photo-1513002749550-c59d786b8e6c?w=1200&auto=format&fit=crop&q=80'); background-size: cover; background-position: center; padding: 38px 24px; text-align: center; border-bottom: 3px solid #8cbfe8; border-radius: 24px 24px 0 0;">
       <div class="logo-container" style="margin-bottom: 16px; text-align: center;">
-        <img src="https://bgv.netbounceplacement.com/netbounce-logo.png" alt="NETBOUNCE PLACEMENT LLC" class="logo-img" style="height: 52px; max-width: 320px; width: auto; display: inline-block; vertical-align: middle; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));" />
+        <img src="https://bgv.netbounceplacement.com/netbounce-logo.png" alt="NETBOUNCE PLACEMENTS LLP" class="logo-img" style="height: 52px; max-width: 320px; width: auto; display: inline-block; vertical-align: middle; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));" />
       </div>
       <div>
         <span class="badge" style="display: inline-block; padding: 7px 18px; background: rgba(255, 255, 255, 0.28); border: 1.5px solid rgba(255, 255, 255, 0.65); border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: #ffffff; text-transform: uppercase; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);">Official Employment Verification Request</span>
@@ -231,16 +263,26 @@ export async function sendVerificationEmail({
     </div>
 
     <div class="body-content">
-      <div class="salutation">Dear HR Operations Team,</div>
       <div class="intro-p">
-        The candidate named below has declared prior employment with your organization and has been offered an appointment at <strong>Netbounce Placement LLC</strong>. As part of our mandatory compliance and background check procedure, kindly verify their employment details.
+        The candidate named below has declared prior employment with your organization and has been offered an appointment at <strong>Netbounce Placements LLP</strong>. As part of our mandatory compliance and background check procedure, kindly verify their employment details.
       </div>
+
+      ${
+        companyPolicy
+          ? `
+      <div class="memo-card">
+        <div class="memo-title">Company Policy</div>
+        <div class="memo-text">Please refer to our company policy: <a href="${companyPolicy}" style="color: #2563eb; text-decoration: underline;">${companyPolicy}</a></div>
+      </div>
+      `
+          : ''
+      }
 
       ${
         personalNote
           ? `
       <div class="memo-card">
-        <div class="memo-title">Netbounce HR Memorandum Note</div>
+        <div class="memo-title">Executive Note</div>
         <div class="memo-text">"${personalNote}"</div>
       </div>
       `
@@ -293,22 +335,11 @@ export async function sendVerificationEmail({
     <div class="footer-dark">
       Dispatched via Netbounce Automated BGV Engine from <strong>bgv@netbounceplacement.com</strong>.<br>
       Confidentiality Note: This communication is confidential and intended solely for the recipient's HR verification desk.<br>
-      &copy; ${new Date().getFullYear()} Netbounce Placement LLC. All rights reserved.
+      &copy; ${new Date().getFullYear()} Netbounce Placements LLP. All rights reserved.
     </div>
   </div>
 </body>
 </html>
-  `;
-
-  const fromEmail = process.env.SMTP_USER || 'bgv@netbounceplacement.com';
-  const mailOptions: SendMailOptions = {
-    from: `"Netbounce BGV Operations" <${fromEmail}>`,
-    to,
-    cc: cc && cc.length ? cc : undefined,
-    subject,
-    html: htmlContent,
-  };
-
-  const info = await transporter.sendMail(mailOptions);
-  return info;
+    `;
+  }
 }

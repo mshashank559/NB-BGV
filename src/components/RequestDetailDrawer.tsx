@@ -1,12 +1,14 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Clock, Send, Eye, CheckCircle, FileText, Download, ShieldCheck, Star } from 'lucide-react';
+import { X, Clock, Send, Eye, CheckCircle, FileText, Download, ShieldCheck, Star, Shield } from 'lucide-react';
 import type { BGVRequest } from '../types';
+import { getSettings, isRoleAllowed } from '../lib/settings';
 
 interface RequestDetailDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   request: BGVRequest | null;
+  currentUserRole?: string;
   onDownloadEmailPDF: (request: BGVRequest) => void;
   onDownloadResponsePDF: (request: BGVRequest) => void;
 }
@@ -15,9 +17,12 @@ export const RequestDetailDrawer: React.FC<RequestDetailDrawerProps> = ({
   isOpen,
   onClose,
   request,
+  currentUserRole,
   onDownloadEmailPDF,
   onDownloadResponsePDF,
 }) => {
+  const [settings] = React.useState(() => getSettings());
+  const canViewPOSH = isRoleAllowed(currentUserRole, settings.rolesAllowedToViewPOSH);
   if (!isOpen || !request) return null;
 
   return (
@@ -132,8 +137,70 @@ export const RequestDetailDrawer: React.FC<RequestDetailDrawerProps> = ({
                   <span className="text-slate-400 text-[10px] uppercase font-bold block">Notice Period</span>
                   <span className="font-bold text-slate-800">{request.noticePeriod}</span>
                 </div>
+                {request.employeePhone && (
+                  <div>
+                    <span className="text-slate-400 text-[10px] uppercase font-bold block">Employee Phone</span>
+                    <span className="font-bold text-slate-800">{request.employeePhone}</span>
+                  </div>
+                )}
+                {request.lastDrawnSalary && (
+                  <div>
+                    <span className="text-slate-400 text-[10px] uppercase font-bold block">Last Drawn Salary</span>
+                    <span className="font-bold text-slate-800">{request.lastDrawnSalary}</span>
+                  </div>
+                )}
+                {request.remarks && (
+                  <div className="col-span-2">
+                    <span className="text-slate-400 text-[10px] uppercase font-bold block">Remarks</span>
+                    <p className="text-slate-600">{request.remarks}</p>
+                  </div>
+                )}
               </div>
             </div>
+
+            {/* POSH & Disciplinary Section (Confidential - Authorized Users Only) */}
+            {request.poshSection && canViewPOSH && (
+              <div className="space-y-4 pt-4 border-t border-rose-200/40 text-xs">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-black text-rose-700 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                    <Shield className="w-4 h-4 text-rose-600" />
+                    POSH & Disciplinary Matter
+                  </h3>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">
+                    Confidential
+                  </span>
+                </div>
+                <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80 space-y-2">
+                  {request.poshSection.hasPOSHConcern === true && (
+                    <div>
+                      <span className="font-bold text-slate-600 block mb-1">POSH Concern:</span>
+                      <p className="text-slate-700">Yes - matter disclosed</p>
+                    </div>
+                  )}
+                  {request.poshSection.disciplinaryAction && (
+                    <div>
+                      <span className="font-bold text-slate-600 block mb-1">Disciplinary / Responsible Action:</span>
+                      <p className="text-slate-700">{request.poshSection.disciplinaryAction}</p>
+                    </div>
+                  )}
+                  {request.poshSection.responsibleAction && (
+                    <div>
+                      <span className="font-bold text-slate-600 block mb-1">Responsible Action:</span>
+                      <p className="text-slate-700">{request.poshSection.responsibleAction}</p>
+                    </div>
+                  )}
+                  {request.poshSection.handledBy && (
+                    <div>
+                      <span className="font-bold text-slate-600 block mb-1">Handled By:</span>
+                      <p className="text-slate-700">{request.poshSection.handledBy}</p>
+                    </div>
+                  )}
+                  <p className="text-[10px] text-rose-400/70 italic mt-2">
+                    POSH data is confidential and not shared in emails or general dashboard views.
+                  </p>
+                </div>
+              </div>
+            )}
 
             {/* Official Employer Response Section (if Responded) */}
             {request.responseDetails && (

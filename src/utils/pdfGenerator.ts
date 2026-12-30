@@ -40,7 +40,7 @@ export const downloadSentEmailPDF = (request: BGVRequest) => {
   doc.setTextColor(15, 23, 42);
   doc.text(request.id, 45, 38);
   doc.text(request.sentAt || request.createdAt, 45, 45);
-  doc.text('Netbounce HR Operations <hr@netbounceplacement.com>', 45, 52);
+  doc.text('Netbounce HR Department <hr@netbounceplacement.com>', 45, 52);
   doc.text(request.emailDetails?.to || request.previousEmail, 45, 59);
   doc.text((request.emailDetails?.cc || ['hr@netbounceplacement.com']).join(', '), 45, 66);
 
@@ -67,7 +67,7 @@ export const downloadSentEmailPDF = (request: BGVRequest) => {
   doc.setTextColor(51, 65, 85);
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
-  doc.text('Dear HR Team,', 20, 112);
+  doc.text('Dear Verification Desk,', 20, 112);
   doc.text(
     `The following candidate has declared prior employment with your organization and is being evaluated for`,
     20,

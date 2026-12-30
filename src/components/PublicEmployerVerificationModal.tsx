@@ -127,7 +127,7 @@ export const PublicEmployerVerificationModal: React.FC<PublicEmployerVerificatio
   );
 
   const [verifierName, setVerifierName] = useState('Pooja Kulkarni');
-  const [verifierDesignation, setVerifierDesignation] = useState('Lead HR Operations');
+  const [verifierDesignation, setVerifierDesignation] = useState('HR Department');
   const [verifierEmail, setVerifierEmail] = useState(request.previousEmail);
   const [verifierPhone, setVerifierPhone] = useState('+91 98201 54321');
   const [consentChecked, setConsentChecked] = useState(true);
@@ -501,7 +501,7 @@ export const PublicEmployerVerificationModal: React.FC<PublicEmployerVerificatio
                       <input
                         type="text"
                         required
-                        placeholder="e.g. Lead HR Operations"
+                        placeholder="e.g. HR Department"
                         value={verifierDesignation}
                         onChange={(e) => setVerifierDesignation(e.target.value)}
                         className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"

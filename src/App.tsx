@@ -6,6 +6,7 @@ import { PublicVerificationPage } from './components/PublicVerificationPage';
 import { LoginPage } from './components/LoginPage';
 import { RequestDetailDrawer } from './components/RequestDetailDrawer';
 import { initialUsers } from './data/mockData';
+import { getSettings } from './lib/settings';
 import type { BGVRequest, UserItem } from './types';
 import { downloadSentEmailPDF, downloadResponsePDF } from './utils/pdfGenerator';
 import {
@@ -39,15 +40,21 @@ export function App() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(
     () => localStorage.getItem('nb_bgv_authenticated') === 'true'
   );
+  const [currentUserEmail, setCurrentUserEmail] = useState<string>('');
+  const [currentUserRole, setCurrentUserRole] = useState<string>('');
 
-  const handleLoginSuccess = () => {
+  const handleLoginSuccess = (userEmail: string, userRole: string) => {
     localStorage.setItem('nb_bgv_authenticated', 'true');
+    setCurrentUserEmail(userEmail);
+    setCurrentUserRole(userRole);
     setIsAuthenticated(true);
-    showToast('Signed in successfully as Netbounce HR');
+    showToast(`Signed in successfully as ${userRole}`);
   };
 
   const handleSignOut = () => {
     localStorage.removeItem('nb_bgv_authenticated');
+    setCurrentUserEmail('');
+    setCurrentUserRole('');
     setIsAuthenticated(false);
     showToast('Signed out of BGV Portal');
   };
@@ -274,6 +281,8 @@ export function App() {
     cc: string[];
     subject: string;
     personalNote: string;
+    companyPolicy?: string;
+    ccInitiator?: boolean;
   }) => {
     if (!pendingDraftData) return;
 
@@ -330,6 +339,7 @@ export function App() {
     try {
       const publicLink = `${window.location.origin}/?token=${newReq.token}`;
 
+      const settings = getSettings();
       const response = await fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -339,12 +349,15 @@ export function App() {
           subject: emailPayload.subject,
           candidateName: newReq.candidateName,
           positionOffered: newReq.positionOffered,
-          department: newReq.department,
+          department: pendingDraftData.department,
           previousEmployer: newReq.previousEmployer,
           tenure: `${newReq.employmentStartDate} to ${newReq.employmentEndDate}`,
           designation: newReq.designation,
           verificationLink: publicLink,
           personalNote: emailPayload.personalNote,
+          companyPolicy: emailPayload.companyPolicy,
+          ccInitiator: emailPayload.ccInitiator,
+          shreyasSasiEmail: settings.shreyasSasiEmail || undefined,
         }),
       });
 
@@ -408,6 +421,7 @@ export function App() {
       <PublicVerificationPage
         token={verifyToken || ''}
         requests={requests}
+        currentUserRole={currentUserRole}
         onSubmitResponse={handleSubmitEmployerResponse}
       />
     );
@@ -450,12 +464,13 @@ export function App() {
     try {
       const publicLink = `${window.location.origin}/?token=${req.token}`;
 
+      const settings = getSettings();
       await fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           to: req.previousEmail,
-          cc: ['hr@netbounceplacement.com'],
+          cc: [],
           subject: `Reminder: Employment Verification for ${req.candidateName} – Netbounce`,
           candidateName: req.candidateName,
           positionOffered: req.positionOffered,
@@ -465,6 +480,9 @@ export function App() {
           designation: req.designation,
           verificationLink: publicLink,
           personalNote: 'This is a gentle reminder to confirm the candidate employment details.',
+          companyPolicy: settings.companyPolicy || 'https://netbounceplacement.com/hr-policy',
+          ccInitiator: true,
+          shreyasSasiEmail: settings.shreyasSasiEmail || undefined,
         }),
       });
 
@@ -545,6 +563,7 @@ export function App() {
       <BGVDashboard
         requests={requests}
         users={users}
+        currentUserRole={currentUserRole}
         onOpenAddModal={handleOpenAddModal}
         onViewDetails={handleViewDetails}
         onEditDraft={handleEditDraft}
@@ -576,6 +595,7 @@ export function App() {
         isOpen={isEmailComposerOpen}
         onClose={() => setIsEmailComposerOpen(false)}
         requestData={pendingDraftData}
+        currentUserEmail={currentUserEmail}
         onConfirmSend={handleConfirmSendEmail}
       />
 
@@ -584,6 +604,7 @@ export function App() {
         isOpen={isDetailDrawerOpen}
         onClose={() => setIsDetailDrawerOpen(false)}
         request={selectedRequest}
+        currentUserRole={currentUserRole}
         onDownloadEmailPDF={downloadSentEmailPDF}
         onDownloadResponsePDF={downloadResponsePDF}
       />

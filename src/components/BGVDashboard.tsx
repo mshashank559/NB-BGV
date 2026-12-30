@@ -11,6 +11,7 @@ import {
   Sparkles,
   LogOut,
   ChevronDown,
+  Settings,
 } from 'lucide-react';
 import type { BGVRequest, BGVStatus, UserItem } from '../types';
 import { BGVMetricCards } from './BGVMetricCards';
@@ -18,11 +19,15 @@ import { BGVVerificationVolumeChart } from './BGVVerificationVolumeChart';
 import { BGVRequestsTable } from './BGVRequestsTable';
 import { UserManagementView } from './UserManagementView';
 import { AuditLogsView } from './AuditLogsView';
-import { CloudShader } from '@/components/ui/cloud-shader';
+import { SettingsView } from './SettingsView';
+import { getSettings } from '../lib/settings';
+
+import { isRoleAllowed } from '../lib/settings';
 
 interface BGVDashboardProps {
   requests: BGVRequest[];
   users: UserItem[];
+  currentUserRole?: string;
   onOpenAddModal: () => void;
   onViewDetails: (request: BGVRequest) => void;
   onEditDraft?: (request: BGVRequest) => void;
@@ -41,6 +46,7 @@ interface BGVDashboardProps {
 export const BGVDashboard: React.FC<BGVDashboardProps> = ({
   requests,
   users,
+  currentUserRole,
   onOpenAddModal,
   onViewDetails,
   onEditDraft,
@@ -55,7 +61,9 @@ export const BGVDashboard: React.FC<BGVDashboardProps> = ({
   onExportMasterSummary,
   onSignOut,
 }) => {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'requests' | 'users' | 'audit'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'requests' | 'users' | 'audit' | 'settings'>('dashboard');
+  const settings = getSettings();
+  const canEdit = isRoleAllowed(currentUserRole, settings.rolesAllowedToEdit);
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'All' | BGVStatus>('All');
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -78,22 +86,11 @@ export const BGVDashboard: React.FC<BGVDashboardProps> = ({
     { id: 'requests' as const, label: 'All BGV Requests', short: 'All Requests', icon: ListChecks, badge: requests.length },
     { id: 'users' as const, label: 'User Management', short: 'HR Team', icon: Users, badge: users.length },
     { id: 'audit' as const, label: 'Compliance & Audit', short: 'Audit Logs', icon: Clock3 },
+    { id: 'settings' as const, label: 'Settings', short: 'Settings', icon: Settings },
   ];
 
   return (
     <div className="min-h-screen w-full relative text-white font-sans selection:bg-blue-500/25">
-      {/* 1. Dynamic Cloud Shader Background (Blue & White Sky Theme) */}
-      <div className="fixed inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
-        <CloudShader
-          className="w-full h-full"
-          speed={0.8}
-          count={6}
-          cloudColor="#fbf8f2"
-          skyTopColor="#3876ba"
-          skyBottomColor="#8cbfe8"
-        />
-      </div>
-
       {/* Main Page Layout Wrapper */}
       <div className="relative z-10 w-full min-h-screen flex flex-col p-3 sm:p-5 lg:p-7 pb-28">
         
@@ -165,7 +162,7 @@ export const BGVDashboard: React.FC<BGVDashboardProps> = ({
                 </div>
                 <div className="hidden xl:block">
                   <p className="text-xs font-bold text-white leading-none">BGV Admin</p>
-                  <p className="text-[10px] text-slate-300 font-medium mt-0.5">HR Operations</p>
+                  <p className="text-[10px] text-slate-300 font-medium mt-0.5">HR Department</p>
                 </div>
                 <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isProfileMenuOpen ? 'rotate-180' : ''}`} />
               </button>
@@ -192,7 +189,7 @@ export const BGVDashboard: React.FC<BGVDashboardProps> = ({
                         <div className="min-w-0 flex-1">
                           <p className="text-xs font-bold text-white truncate">BGV Administrator</p>
                           <p className="text-[10.5px] text-sky-300 font-semibold truncate">bgv@netbounceplacement.com</p>
-                          <span className="text-[9.5px] font-mono text-slate-400">HR Operations Lead</span>
+                          <span className="text-[9.5px] font-mono text-slate-400">HR Department Lead</span>
                         </div>
                       </div>
 
@@ -301,6 +298,7 @@ export const BGVDashboard: React.FC<BGVDashboardProps> = ({
                   onSelectStatus={setSelectedStatusFilter}
                   onViewDetails={onViewDetails}
                   onEditDraft={onEditDraft}
+                  canEdit={canEdit}
                   onSendReminder={onSendReminder}
                   onOpenEmployerForm={onOpenEmployerForm}
                   onDownloadEmailPDF={onDownloadEmailPDF}
@@ -340,6 +338,20 @@ export const BGVDashboard: React.FC<BGVDashboardProps> = ({
                   onSelectRequest={onViewDetails}
                   onDownloadEmailPDF={onDownloadEmailPDF}
                   onDownloadResponsePDF={onDownloadResponsePDF}
+                />
+              </motion.div>
+            )}
+
+            {activeTab === 'settings' && (
+              <motion.div
+                key="settings"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <SettingsView
+                  currentUserRole={currentUserRole}
                 />
               </motion.div>
             )}

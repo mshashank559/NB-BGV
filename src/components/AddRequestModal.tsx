@@ -24,14 +24,21 @@ export const AddRequestModal: React.FC<AddRequestModalProps> = ({
   const [department, setDepartment] = useState('Business Development');
   const [previousEmployer, setPreviousEmployer] = useState('');
   const [previousEmail, setPreviousEmail] = useState('');
+  // Optional employee phone - not mandatory
+  const [employeePhone, setEmployeePhone] = useState('');
 
   // Part B
   const [employmentStartDate, setEmploymentStartDate] = useState('');
   const [employmentEndDate, setEmploymentEndDate] = useState('');
   const [designation, setDesignation] = useState('');
   const [ctc, setCtc] = useState('');
+  // Optional Last Drawn Salary
+  const [lastDrawnSalary, setLastDrawnSalary] = useState('');
   const [reasonForLeaving, setReasonForLeaving] = useState('Resigned');
+  const [customReasonForLeaving, setCustomReasonForLeaving] = useState('');
   const [noticePeriod, setNoticePeriod] = useState<'Served' | 'Not served'>('Served');
+  // Separate Remarks field
+  const [remarks, setRemarks] = useState('');
 
   // File upload state
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
@@ -44,24 +51,32 @@ export const AddRequestModal: React.FC<AddRequestModalProps> = ({
       setDepartment(initialData.department || 'Business Development');
       setPreviousEmployer(initialData.previousEmployer || '');
       setPreviousEmail(initialData.previousEmail || '');
+      setEmployeePhone(initialData.employeePhone || '');
       setEmploymentStartDate(initialData.employmentStartDate || '');
       setEmploymentEndDate(initialData.employmentEndDate || '');
       setDesignation(initialData.designation || '');
       setCtc(initialData.ctc || '');
+      setLastDrawnSalary(initialData.lastDrawnSalary || '');
       setReasonForLeaving(initialData.reasonForLeaving || 'Resigned');
+      setCustomReasonForLeaving(initialData.customReasonForLeaving || '');
       setNoticePeriod((initialData.noticePeriod as 'Served' | 'Not served') || 'Served');
+      setRemarks(initialData.remarks || '');
     } else {
       setCandidateName('');
       setPositionOffered('N/A');
       setDepartment('Business Development');
       setPreviousEmployer('');
       setPreviousEmail('');
+      setEmployeePhone('');
       setEmploymentStartDate('');
       setEmploymentEndDate('');
       setDesignation('');
       setCtc('');
+      setLastDrawnSalary('');
       setReasonForLeaving('Resigned');
+      setCustomReasonForLeaving('');
       setNoticePeriod('Served');
+      setRemarks('');
       setUploadedFile(null);
     }
   }, [initialData, isOpen]);
@@ -79,18 +94,23 @@ export const AddRequestModal: React.FC<AddRequestModalProps> = ({
     department,
     previousEmployer,
     previousEmail,
+    employeePhone: employeePhone || undefined,
     employmentStartDate,
     employmentEndDate,
     designation,
-    ctc,
+    ctc: ctc || undefined,
+    lastDrawnSalary: lastDrawnSalary || undefined,
     reasonForLeaving,
+    customReasonForLeaving: customReasonForLeaving || undefined,
     noticePeriod,
+    remarks: remarks || undefined,
     experienceLetterName: uploadedFile ? uploadedFile.name : initialData?.experienceLetterName,
     experienceLetterUrl: fileUrl || initialData?.experienceLetterUrl,
   });
 
   const handleSendClick = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Phone is optional - not in required check
     if (!candidateName || !previousEmployer || !previousEmail || !employmentStartDate || !employmentEndDate || !designation) {
       alert('Please fill all required fields before proceeding to send.');
       return;
@@ -134,7 +154,6 @@ export const AddRequestModal: React.FC<AddRequestModalProps> = ({
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           className="w-full max-w-2xl max-h-[90vh] bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/80 text-slate-800 flex flex-col overflow-hidden"
         >
-          {/* 1. Fixed Header (Pinned at Top) */}
           <div className="shrink-0 px-6 sm:px-8 py-5 border-b border-slate-200/80 bg-white/90 backdrop-blur-md flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-2xl bg-blue-500/10 text-blue-600 flex items-center justify-center border border-blue-200 shadow-xs">
@@ -159,7 +178,6 @@ export const AddRequestModal: React.FC<AddRequestModalProps> = ({
             </button>
           </div>
 
-          {/* 2. Internal Scrollable Body with Smooth Internal Scroller */}
           <form id="add-request-form" onSubmit={handleSendClick} className="flex-1 overflow-y-auto px-6 sm:px-8 py-6 space-y-6">
             {/* PART A: Candidate Details */}
             <div className="space-y-4">
@@ -243,6 +261,22 @@ export const AddRequestModal: React.FC<AddRequestModalProps> = ({
                   Official HR / verification department contact where unique verification link will be sent
                 </p>
               </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Employee Phone Number (Optional)
+                </label>
+                <input
+                  type="tel"
+                  placeholder="e.g. +91 98201 54321"
+                  value={employeePhone}
+                  onChange={(e) => setEmployeePhone(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-semibold focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
+                />
+                <p className="text-[11px] font-medium text-slate-400 mt-1">
+                  Optional – not mandatory for BGV initiation
+                </p>
+              </div>
             </div>
 
             {/* PART B: Previous Employment Tenure & Role */}
@@ -297,7 +331,7 @@ export const AddRequestModal: React.FC<AddRequestModalProps> = ({
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Last Drawn Salary / CTC (INR)
+                    Declared CTC (INR)
                   </label>
                   <input
                     type="text"
@@ -306,6 +340,22 @@ export const AddRequestModal: React.FC<AddRequestModalProps> = ({
                     onChange={(e) => setCtc(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Last Drawn Salary (INR) <span className="text-slate-400">(Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. ₹8,50,000"
+                    value={lastDrawnSalary}
+                    onChange={(e) => setLastDrawnSalary(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
+                  />
+                  <p className="text-[11px] font-medium text-slate-400 mt-1">
+                    Optional last drawn salary declaration
+                  </p>
                 </div>
 
                 <div>
@@ -322,9 +372,27 @@ export const AddRequestModal: React.FC<AddRequestModalProps> = ({
                     <option value="Higher Studies">Higher Studies</option>
                     <option value="Relocation">Relocation</option>
                     <option value="End of Contract">End of Contract</option>
+                    <option value="Custom">Custom / Other</option>
                   </select>
                 </div>
 
+                {reasonForLeaving === 'Custom' && (
+                  <div className="col-span-2 sm:col-span-2">
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Specify Reason
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Enter custom reason for leaving"
+                      value={customReasonForLeaving}
+                      onChange={(e) => setCustomReasonForLeaving(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Notice Period
@@ -337,6 +405,22 @@ export const AddRequestModal: React.FC<AddRequestModalProps> = ({
                     <option value="Served">Served Notice Period</option>
                     <option value="Not served">Not Served / Buyout</option>
                   </select>
+                </div>
+
+                <div className="col-span-2 sm:col-span-2">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Remarks / Additional Explanation
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="Any additional context or explanation..."
+                    value={remarks}
+                    onChange={(e) => setRemarks(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  />
+                  <p className="text-[11px] font-medium text-slate-400 mt-1">
+                    Optional remarks for HR reference
+                  </p>
                 </div>
               </div>
             </div>
@@ -376,7 +460,6 @@ export const AddRequestModal: React.FC<AddRequestModalProps> = ({
             </div>
           </form>
 
-          {/* 3. Fixed Footer Actions (Pinned at Bottom, ALWAYS Visible) */}
           <div className="shrink-0 px-6 sm:px-8 py-4 border-t border-slate-200/80 bg-slate-50/95 backdrop-blur-md flex items-center justify-between">
             <button
               type="button"
