@@ -92,21 +92,48 @@ export function App() {
       }
     });
 
+    const applyRequests = (updated: BGVRequest[]) => {
+      setRequests((prev) =>
+        JSON.stringify(prev) === JSON.stringify(updated) ? prev : updated
+      );
+      // Automatically sync drawer if currently open
+      setSelectedRequest((prev) => {
+        if (!prev) return null;
+        const fresh = updated.find((r) => r.id === prev.id);
+        if (!fresh) return prev;
+        return JSON.stringify(fresh) === JSON.stringify(prev) ? prev : fresh;
+      });
+    };
+
     // 2. Setup Supabase Realtime listener for requests and HR users
     const unsubscribeRealtime = subscribeToSupabaseRealtime(
       (updated) => {
-        setRequests(updated);
-        // Automatically sync drawer if currently open
-        setSelectedRequest((prev) => {
-          if (!prev) return null;
-          const fresh = updated.find((r) => r.id === prev.id);
-          return fresh || prev;
-        });
+        applyRequests(updated);
       },
       (updatedUsers) => {
         setUsers(updatedUsers.length > 0 ? updatedUsers : initialUsers);
       }
     );
+
+    // 2.2 Polling fallback: keeps KPIs, charts and panels live even if
+    // Supabase Realtime is not enabled on the project.
+    const pollInterval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        syncFromSupabase().then((fromSupabase) => {
+          if (fromSupabase) applyRequests(fromSupabase);
+        });
+      }
+    }, 5000);
+
+    const refreshOnFocus = () => {
+      if (document.visibilityState === 'visible') {
+        syncFromSupabase().then((fromSupabase) => {
+          if (fromSupabase) applyRequests(fromSupabase);
+        });
+      }
+    };
+    document.addEventListener('visibilitychange', refreshOnFocus);
+    window.addEventListener('focus', refreshOnFocus);
 
     // 2.1 Fetch HR team members from Supabase hr_users table
     fetchUsersFromSupabase().then((dbUsers) => {
@@ -120,12 +147,7 @@ export function App() {
     // 3. Cross-tab storage listeners
     const handleStorageSync = () => {
       const latest = getStoredRequests();
-      setRequests(latest);
-      setSelectedRequest((prev) => {
-        if (!prev) return null;
-        const fresh = latest.find((r) => r.id === prev.id);
-        return fresh || prev;
-      });
+      applyRequests(latest);
     };
 
     window.addEventListener('storage', handleStorageSync);
@@ -144,6 +166,9 @@ export function App() {
 
     return () => {
       unsubscribeRealtime();
+      window.clearInterval(pollInterval);
+      document.removeEventListener('visibilitychange', refreshOnFocus);
+      window.removeEventListener('focus', refreshOnFocus);
       window.removeEventListener('storage', handleStorageSync);
       window.removeEventListener('bgv-requests-updated', handleStorageSync);
     };
@@ -387,6 +412,7 @@ export function App() {
 
     // 2. Update local state and persistent storage
     const latest = getStoredRequests();
+    const poshSection = (responseData as any).poshSection ?? null;
     const updated = latest.map((r) => {
       if (r.id === requestId) {
         return {
@@ -394,6 +420,7 @@ export function App() {
           status: 'Responded' as const,
           respondedAt: responseData.submittedAt,
           responseDetails: responseData,
+          poshSection: poshSection || r.poshSection,
         };
       }
       return r;
@@ -408,6 +435,7 @@ export function App() {
         status: 'Responded' as const,
         respondedAt: responseData.submittedAt,
         responseDetails: responseData,
+        poshSection: poshSection || prev.poshSection,
       };
     });
     showToast(`Employer verification submitted: ${responseData.confirmed ? 'Confirmed Positive' : 'Discrepancy Noted'}`);

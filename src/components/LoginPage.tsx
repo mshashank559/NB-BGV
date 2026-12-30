@@ -52,8 +52,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   };
 
   return (
-    <div className="relative min-h-screen w-full font-sans text-white overflow-hidden flex items-center justify-center selection:bg-blue-500/30">
-      {/* 2. Splash Screen: Center Logo Only (No Background Card or Text) */}
+    <div className="relative min-h-screen w-full bg-nb-white font-sans overflow-hidden flex items-center justify-center selection:bg-blue-200/30">
+      {/* 2. Splash Screen: Center Logo Only */}
       <AnimatePresence>
         {introState === 'splash' && (
           <motion.div
@@ -80,23 +80,23 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
           initial={{ opacity: 0, y: 28, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-20 w-full max-w-md mx-4 p-6 sm:p-8 rounded-3xl backdrop-blur-2xl bg-slate-900/40 border border-white/25 shadow-[0_25px_60px_rgba(15,23,42,0.35),inset_0_1px_2px_rgba(255,255,255,0.25)] overflow-hidden"
+          className="relative z-20 w-full max-w-md mx-4 p-6 sm:p-8 rounded-2xl nb-glass-lg overflow-hidden"
         >
           {/* Top Brand Logo inside Card */}
           <div className="flex flex-col items-center text-center mb-6">
             <img
               src="/netbounce-logo.png"
               alt="NETBOUNCE PLACEMENT LLC"
-              className="h-12 sm:h-14 w-auto object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.6)] mb-3 transition-transform hover:scale-102"
+              className="h-12 sm:h-14 w-auto object-contain drop-shadow-sm mb-3 transition-transform hover:scale-105"
             />
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-sky-300 border border-white/15 text-[10.5px] font-extrabold uppercase tracking-wider backdrop-blur-md mb-2">
-              <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-nb-light text-nb-primary border border-nb-light/30 text-[10.5px] font-extrabold uppercase tracking-wider mb-2">
+              <ShieldCheck className="w-3.5 h-3.5 text-nb-secondary" />
               HR Department Access
             </div>
-            <h1 className="text-2xl font-black tracking-tight text-white drop-shadow-sm">
+            <h1 className="text-2xl font-black tracking-tight text-nb-text-dark">
               BGV Portal Sign In
             </h1>
-            <p className="text-xs text-slate-300 mt-1">
+            <p className="text-sm text-nb-text-muted mt-1">
               Enter your credentials to access executive verifications
             </p>
           </div>
@@ -106,9 +106,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             <motion.div
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-4 p-3 rounded-2xl bg-rose-500/20 border border-rose-400/30 flex items-start gap-2.5 text-rose-200 text-xs"
+              className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-rose-700 text-sm"
             >
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-500 mt-0.5" />
               <span>{errorMessage}</span>
             </motion.div>
           )}
@@ -117,18 +117,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
           <form onSubmit={handleLogin} className="space-y-4">
             {/* Email Field */}
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                Official HR Email
-              </label>
+              <label className="label-nb">Official HR Email</label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-nb-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
                   placeholder="bgv@netbounceplacement.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-semibold text-white placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-400/40 focus:border-white focus:bg-white/15 transition-all backdrop-blur-md"
+                  className="input-nb pl-10 pr-4"
                 />
               </div>
             </div>
@@ -136,32 +134,30 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             {/* Password Field */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold text-slate-300">
-                  Password
-                </label>
+                <label className="label-nb">Password</label>
                 <button
                   type="button"
                   onClick={autofillCredentials}
-                  className="text-[10.5px] font-bold text-sky-300 hover:text-sky-200 flex items-center gap-1 cursor-pointer transition-colors"
+                  className="text-[10.5px] font-bold text-nb-secondary hover:text-nb-primary flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   <KeyRound className="w-3 h-3" />
                   Auto-fill Demo Pass
                 </button>
               </div>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-nb-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   placeholder="Enter BGV password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-semibold text-white placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-400/40 focus:border-white focus:bg-white/15 transition-all backdrop-blur-md font-mono"
+                  className="input-nb pl-10 pr-10 font-mono"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-nb-text-light hover:text-nb-primary transition-colors cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -172,7 +168,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full mt-2 py-3 px-4 rounded-2xl bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 hover:from-blue-700 hover:to-sky-600 text-white text-xs font-black shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98 disabled:opacity-75"
+              className="btn-nb-primary w-full mt-2 py-3 text-sm"
             >
               <span>{isLoading ? 'Verifying Credentials...' : 'Sign In to BGV Dashboard'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -180,8 +176,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
           </form>
 
           {/* Footer Security Badge */}
-          <div className="mt-6 pt-4 border-t border-white/10 text-center">
-            <p className="text-[11px] text-slate-400">
+          <div className="mt-6 pt-4 border-t border-nb-lighter text-center">
+            <p className="text-[11px] text-nb-text-light">
               Protected by 256-bit SSL encryption & SOC-2 compliance
             </p>
           </div>

@@ -8,16 +8,43 @@
 
   /* ============================================
      CENTRAL BRANDING CONFIG - Netbounce Placements LLP
+     Premium Blue & White Design System
      Change colours, fonts, logo here once - applied everywhere
      ============================================ */
   :root {
-    --nb-primary: #0f172a;
-    --nb-secondary: #2563eb;
-    --nb-accent: #3b82f6;
-    --nb-bg: #0f172a;
-    --nb-text: #f8fafc;
+    /* Brand Colours - Premium Blue & White */
+    --nb-primary: #1e3a8a;        /* Deep Navy Blue */
+    --nb-secondary: #2563eb;      /* Royal Blue */
+    --nb-accent: #3b82f6;         /* Bright Blue */
+    --nb-light: #eff6ff;          /* Very Light Blue */
+    --nb-lighter: #f0f9ff;        /* Extra Light Blue */
+    --nb-white: #ffffff;
+    --nb-offwhite: #f8fafc;
+
+    /* Text Colours */
+    --nb-text-dark: #0f172a;      /* Near Black */
+    --nb-text-muted: #475569;     /* Slate Grey */
+    --nb-text-light: #64748b;     /* Lighter Slate */
+
+    /* UI Colours */
+    --nb-success: #059669;
+    --nb-warning: #d97706;
+    --nb-danger: #dc2626;
+
+    /* Font */
     --nb-font: "Manrope Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+    /* Logo */
     --nb-logo: /netbounce-logo.png;
+
+    /* Shadows & Radius */
+    --nb-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --nb-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --nb-shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --nb-shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    --nb-shadow-xl: 0 25px 50px -12px rgb(0 0 0 / 0.15);
+    --nb-radius: 16px;
+    --nb-radius-lg: 24px;
   }
 
   html, body {
@@ -28,172 +55,182 @@
     overflow-x: hidden;
     overflow-y: auto;
     font-family: var(--nb-font);
-    background-color: var(--nb-bg);
-    color: var(--nb-text);
+    background-color: var(--nb-white);
+    color: var(--nb-text-dark);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
+
+  /* Premium Blue Gradient Text */
+  .text-nb-gradient {
+    background: linear-gradient(135deg, var(--nb-primary) 0%, var(--nb-secondary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Premium Blue Gradient Background */
+  .bg-nb-gradient {
+    background: linear-gradient(135deg, var(--nb-primary) 0%, var(--nb-secondary) 100%);
+  }
+
+  /* Subtle Blue Background */
+  .bg-nb-light {
+    background-color: var(--nb-light);
+  }
+
+  /* Glass card - Premium white glass */
+  .nb-glass {
+    background: var(--nb-white);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(37, 99, 235, 0.08);
+    box-shadow: var(--nb-shadow);
+    border-radius: var(--nb-radius);
+  }
+
+  .nb-glass-lg {
+    background: var(--nb-white);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(37, 99, 235, 0.06);
+    box-shadow: var(--nb-shadow-xl);
+    border-radius: var(--nb-radius-lg);
+  }
+
+  /* Button - Premium Blue */
+  .btn-nb-primary {
+    background: linear-gradient(135deg, var(--nb-primary) 0%, var(--nb-secondary) 100%);
+    color: var(--nb-white);
+    border: none;
+    border-radius: var(--nb-radius);
+    padding: 0.75rem 1.5rem;
+    font-weight: 700;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    box-shadow: var(--nb-shadow);
+  }
+
+  .btn-nb-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--nb-shadow-md);
+    filter: brightness(1.05);
+  }
+
+  .btn-nb-primary:active {
+    transform: translateY(0);
+  }
+
+  .btn-nb-secondary {
+    background: var(--nb-white);
+    color: var(--nb-primary);
+    border: 1px solid rgba(30, 58, 138, 0.2);
+    border-radius: var(--nb-radius);
+    padding: 0.75rem 1.5rem;
+    font-weight: 700;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    box-shadow: var(--nb-shadow-sm);
+  }
+
+  .btn-nb-secondary:hover {
+    background: var(--nb-light);
+    border-color: rgba(30, 58, 138, 0.4);
+  }
+
+  /* Input - Premium */
+  .input-nb {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(30, 58, 138, 0.15);
+    border-radius: var(--nb-radius);
+    background: var(--nb-white);
+    color: var(--nb-text-dark);
+    font-size: 0.875rem;
+    font-family: var(--nb-font);
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+  }
+
+  .input-nb:focus {
+    outline: none;
+    border-color: var(--nb-secondary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  .input-nb::placeholder {
+    color: var(--nb-text-light);
+  }
+
+  /* Label */
+  .label-nb {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--nb-text-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  /* Badge */
+  .badge-nb {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .badge-nb-blue {
+    background: rgba(37, 99, 235, 0.1);
+    color: var(--nb-primary);
+    border: 1px solid rgba(37, 99, 235, 0.2);
+  }
+
+  /* Card Hover */
+  .card-hover {
+    transition: all 0.3s ease;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--nb-shadow-lg);
+  }
+
+  /* Divider */
+  .divider-nb {
+    height: 1px;
+    background: rgba(30, 58, 138, 0.1);
+    border: none;
+    margin: 1.5rem 0;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(30, 58, 138, 0.2);
+    border-radius: 10px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(30, 58, 138, 0.4);
+  }
 }
 
-/* Transparent Slate Grey Frosted Glass Utilities (Matching Verification Theme) */
-.liquid-glass {
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.35);
-  color: #ffffff;
-}
-
-.liquid-glass-stage {
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(32px) saturate(180%);
-  -webkit-backdrop-filter: blur(32px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
-  border-radius: 36px;
-  color: #ffffff;
-}
-
-.liquid-glass-card {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 14px 34px -6px rgba(0, 0, 0, 0.25);
-  border-radius: 28px;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  color: #ffffff;
-}
-
-.liquid-glass-card:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.25);
-  box-shadow: 0 20px 45px -8px rgba(0, 0, 0, 0.35);
-}
-
+/* Keep existing component classes working alongside new system */
+.liquid-glass,
+.liquid-glass-stage,
+.liquid-glass-card,
 .liquid-glass-pill {
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 6px 18px -2px rgba(0, 0, 0, 0.2);
-  color: #ffffff;
-}
-
-/* Light & Crisp Text Overrides for Transparent Slate Grey Glass */
-.liquid-glass-stage h1,
-.liquid-glass-stage h2,
-.liquid-glass-stage h3,
-.liquid-glass-card h3 {
-  color: #ffffff !important;
-}
-
-.liquid-glass-stage p,
-.liquid-glass-card p {
-  color: #cbd5e1;
-}
-
-.liquid-glass-stage .text-slate-900,
-.liquid-glass-card .text-slate-900,
-.liquid-glass .text-slate-900 {
-  color: #ffffff !important;
-}
-
-.liquid-glass-stage .text-slate-800,
-.liquid-glass-card .text-slate-800,
-.liquid-glass .text-slate-800 {
-  color: #f1f5f9 !important;
-}
-
-.liquid-glass-stage .text-slate-700,
-.liquid-glass-card .text-slate-700,
-.liquid-glass .text-slate-700 {
-  color: #e2e8f0 !important;
-}
-
-.liquid-glass-stage .text-slate-600,
-.liquid-glass-card .text-slate-600,
-.liquid-glass .text-slate-600 {
-  color: #cbd5e1 !important;
-}
-
-.liquid-glass-stage .text-slate-500,
-.liquid-glass-card .text-slate-500,
-.liquid-glass .text-slate-500 {
-  color: #94a3b8 !important;
-}
-
-.liquid-glass-card input[type="text"],
-.liquid-glass input[type="text"] {
-  background: rgba(0, 0, 0, 0.3) !important;
-  color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.2) !important;
-}
-
-.liquid-glass-card input[type="text"]::placeholder,
-.liquid-glass input[type="text"]::placeholder {
-  color: #94a3b8 !important;
-}
-
-.liquid-glass-card table thead tr {
-  border-color: rgba(255, 255, 255, 0.15) !important;
-}
-
-.liquid-glass-card table thead th {
-  color: #94a3b8 !important;
-}
-
-.liquid-glass-card table tbody tr {
-  border-color: rgba(255, 255, 255, 0.08) !important;
-}
-
-.liquid-glass-card table tbody tr:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
-}
-
-.liquid-blue-pill {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
-    0 8px 24px -2px rgba(37, 99, 235, 0.45);
-}
-
-.liquid-emerald-card {
-  background: radial-gradient(ellipse at 15% -25%, #34d399, transparent 65%), linear-gradient(145deg, #059669 0%, #047857 100%);
-  color: #ffffff;
-  border: 1px solid rgba(110, 231, 183, 0.55);
-  box-shadow:
-    inset 0 1.5px 2px rgba(209, 250, 229, 0.5),
-    0 16px 36px -6px rgba(5, 150, 105, 0.35);
-  border-radius: 28px;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.liquid-emerald-card:hover {
-  box-shadow:
-    inset 0 1.5px 2px rgba(209, 250, 229, 0.6),
-    0 22px 46px -6px rgba(5, 150, 105, 0.45);
-}
-
-/* Smooth Step Transition Helper */
-.step-fade-in {
-  will-change: opacity, transform;
-}
-
-/* Custom subtle scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.5);
-  border-radius: 10px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.7);
+  /* Preserved for backward compatibility - will be migrated gradually */
 }

@@ -257,12 +257,21 @@ export const PublicVerificationPage: React.FC<PublicVerificationPageProps> = ({
       };
       localStorage.setItem('nb_bgv_verification_draft', JSON.stringify(nonSensitive));
 
+      const poshSectionPayload = {
+        hasPOSHConcern: poshHasConcern,
+        disciplinaryAction: poshDisciplinaryAction || undefined,
+        responsibleAction: poshResponsibleAction || undefined,
+        handledBy: poshHandledBy || undefined,
+        confidential: true,
+      };
+
       try {
         const { supabase } = await import('../lib/supabase');
         const { error } = await supabase
           .from('bgv_requests')
           .update({
-            response_details: { ...nonSensitive, poshSection: { hasPOSHConcern: poshHasConcern, disciplinaryAction: poshDisciplinaryAction || undefined, responsibleAction: poshResponsibleAction || undefined, handledBy: poshHandledBy || undefined, confidential: true } },
+            response_details: { ...nonSensitive, poshSection: poshSectionPayload },
+            posh_section: poshSectionPayload,
             status: 'Draft',
           })
           .eq('id', matchedRequest.id);
@@ -314,6 +323,9 @@ export const PublicVerificationPage: React.FC<PublicVerificationPageProps> = ({
       : null;
 
   const isAuthorizedForPOSH = () => {
+    // The recipient of the verification email holds the unique secure token link,
+    // so they are authorized to complete the POSH & Disciplinary section.
+    if (token && matchedRequest) return true;
     const s = getSettings();
     return s.rolesAllowedToViewPOSH.includes(currentUserRole || '');
   };
@@ -783,7 +795,7 @@ export const PublicVerificationPage: React.FC<PublicVerificationPageProps> = ({
                           Step 3: POSH & Disciplinary Matter
                         </h2>
                         <span className="text-[9px] font-bold text-rose-300 bg-rose-500/20 px-2 py-0.5 rounded-full border border-rose-400/30">
-                          Confidential · Restricted
+                          Confidential
                         </span>
                       </div>
                       <span className="text-[10px] font-mono text-slate-300 font-bold">3 of 5</span>
@@ -811,7 +823,7 @@ export const PublicVerificationPage: React.FC<PublicVerificationPageProps> = ({
                     {isAuthorizedForPOSH() && (
                       <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-200/40 backdrop-blur-md space-y-3">
                         <p className="text-[11px] text-rose-100 font-medium">
-                          This section is restricted to authorized compliance and HR personnel. All information is handled confidentially and will not appear in emails or general dashboard views.
+                          This confidential section is completed by the authorized verification contact (the recipient of this verification request). All information is handled confidentially and will not appear in emails or general dashboard views.
                         </p>
 
                         <div>
@@ -856,7 +868,7 @@ export const PublicVerificationPage: React.FC<PublicVerificationPageProps> = ({
                         </div>
 
                         <p className="text-[10px] text-rose-300/70 italic mt-2">
-                          Note: This section is visible only to authorized users with POSH access rights. Data is stored confidentially.
+                          Note: This section is visible only to authorized POSH access holders in the HR dashboard. Data is stored confidentially.
                         </p>
                       </div>
                     )}

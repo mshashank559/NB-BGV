@@ -182,13 +182,18 @@ export async function submitVerificationResponse(
 ): Promise<boolean> {
   try {
     const respondedAt = responseData.submittedAt || new Date().toISOString();
+    const poshSection = (responseData as any).poshSection ?? null;
+    const updatePayload: Record<string, any> = {
+      status: 'Responded',
+      responded_at: respondedAt,
+      response_details: responseData,
+    };
+    if (poshSection) {
+      updatePayload.posh_section = poshSection;
+    }
     const { error } = await supabase
       .from('bgv_requests')
-      .update({
-        status: 'Responded',
-        responded_at: respondedAt,
-        response_details: responseData,
-      })
+      .update(updatePayload)
       .eq('id', requestId);
 
     if (error) {
@@ -203,7 +208,13 @@ export async function submitVerificationResponse(
         if (Array.isArray(parsed)) {
           const updated = parsed.map((r: BGVRequest) =>
             r.id === requestId
-              ? { ...r, status: 'Responded' as const, respondedAt, responseDetails: responseData }
+              ? {
+                  ...r,
+                  status: 'Responded' as const,
+                  respondedAt,
+                  responseDetails: responseData,
+                  poshSection: poshSection || r.poshSection,
+                }
               : r
           );
           localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
@@ -228,8 +239,12 @@ export async function syncFromSupabase(): Promise<BGVRequest[] | null> {
 
     if (!error && Array.isArray(data)) {
       const converted = data.map(rowToRequest);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(converted));
-      window.dispatchEvent(new Event('bgv-requests-updated'));
+      const serialized = JSON.stringify(converted);
+      const previous = localStorage.getItem(STORAGE_KEY);
+      if (previous !== serialized) {
+        localStorage.setItem(STORAGE_KEY, serialized);
+        window.dispatchEvent(new Event('bgv-requests-updated'));
+      }
       return converted;
     }
   } catch (err) {
