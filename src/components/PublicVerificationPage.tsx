@@ -405,6 +405,7 @@ export const PublicVerificationPage: React.FC<PublicVerificationPageProps> = ({
         : null
     );
     setIsSubmitted(true);
+    setAutoSaveStatus('idle');
     confetti({
       particleCount: 120,
       spread: 80,
@@ -607,7 +608,7 @@ export const PublicVerificationPage: React.FC<PublicVerificationPageProps> = ({
                   </motion.div>
                 )}
 
-                {currentStep === 1 && (
+                {!isSubmitted && currentStep === 1 && (
                   <motion.div key="step-1" className="space-y-4 step-fade-in">
                     <div className="flex items-center justify-between pb-2 border-b border-white/15">
                       <div className="flex items-center gap-2">
@@ -704,7 +705,7 @@ export const PublicVerificationPage: React.FC<PublicVerificationPageProps> = ({
                   </motion.div>
                 )}
 
-                {currentStep === 2 && (
+                {!isSubmitted && currentStep === 2 && (
                   <motion.div key="step-2" className="space-y-4 step-fade-in">
                     <div className="flex items-center justify-between pb-2 border-b border-white/15">
                       <div className="flex items-center gap-2">
@@ -800,7 +801,7 @@ export const PublicVerificationPage: React.FC<PublicVerificationPageProps> = ({
                   </motion.div>
                 )}
 
-                {currentStep === 3 && (
+                {!isSubmitted && currentStep === 3 && (
                   <motion.div key="step-3" className="space-y-4 step-fade-in">
                     <div className="flex items-center justify-between pb-2 border-b border-white/20">
                       <div className="flex items-center gap-2">
@@ -909,7 +910,7 @@ export const PublicVerificationPage: React.FC<PublicVerificationPageProps> = ({
                   </motion.div>
                 )}
 
-                {currentStep === 4 && (
+                {!isSubmitted && currentStep === 4 && (
                   <motion.div key="step-4" className="space-y-3.5 step-fade-in">
                     <div className="flex items-center justify-between pb-2 border-b border-white/20">
                       <div className="flex items-center gap-2">
@@ -979,7 +980,7 @@ export const PublicVerificationPage: React.FC<PublicVerificationPageProps> = ({
                   </motion.div>
                 )}
 
-                {currentStep === 5 && (
+                {!isSubmitted && currentStep === 5 && (
                   <motion.div key="step-5" className="step-fade-in">
                     <form onSubmit={handleSubmit} className="space-y-3.5">
                       <div className="flex items-center justify-between pb-2 border-b border-white/15">

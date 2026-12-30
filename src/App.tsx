@@ -40,11 +40,20 @@ export function App() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(
     () => localStorage.getItem('nb_bgv_authenticated') === 'true'
   );
-  const [currentUserEmail, setCurrentUserEmail] = useState<string>('');
-  const [currentUserRole, setCurrentUserRole] = useState<string>('');
+  const [currentUserEmail, setCurrentUserEmail] = useState<string>(
+    () => localStorage.getItem('nb_bgv_user_email') || ''
+  );
+  const [currentUserRole, setCurrentUserRole] = useState<string>(() => {
+    if (localStorage.getItem('nb_bgv_authenticated') === 'true') {
+      return localStorage.getItem('nb_bgv_user_role') || 'HR Admin';
+    }
+    return '';
+  });
 
   const handleLoginSuccess = (userEmail: string, userRole: string) => {
     localStorage.setItem('nb_bgv_authenticated', 'true');
+    localStorage.setItem('nb_bgv_user_email', userEmail);
+    localStorage.setItem('nb_bgv_user_role', userRole);
     setCurrentUserEmail(userEmail);
     setCurrentUserRole(userRole);
     setIsAuthenticated(true);
@@ -53,6 +62,8 @@ export function App() {
 
   const handleSignOut = () => {
     localStorage.removeItem('nb_bgv_authenticated');
+    localStorage.removeItem('nb_bgv_user_email');
+    localStorage.removeItem('nb_bgv_user_role');
     setCurrentUserEmail('');
     setCurrentUserRole('');
     setIsAuthenticated(false);

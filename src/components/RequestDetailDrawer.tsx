@@ -21,8 +21,10 @@ export const RequestDetailDrawer: React.FC<RequestDetailDrawerProps> = ({
   onDownloadEmailPDF,
   onDownloadResponsePDF,
 }) => {
-  const [settings] = React.useState(() => getSettings());
+  const settings = getSettings();
   const canViewPOSH = isRoleAllowed(currentUserRole, settings.rolesAllowedToViewPOSH);
+  const poshSection =
+    request?.poshSection || (request?.responseDetails as any)?.poshSection;
   if (!isOpen || !request) return null;
 
   return (
@@ -159,7 +161,7 @@ export const RequestDetailDrawer: React.FC<RequestDetailDrawerProps> = ({
             </div>
 
             {/* POSH & Disciplinary Section (Confidential - Authorized Users Only) */}
-            {request.poshSection && canViewPOSH && (
+            {poshSection && canViewPOSH && (
               <div className="space-y-4 pt-4 border-t border-rose-200/40 text-xs">
                 <div className="flex items-center justify-between">
                   <h3 className="font-black text-rose-700 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
@@ -171,28 +173,28 @@ export const RequestDetailDrawer: React.FC<RequestDetailDrawerProps> = ({
                   </span>
                 </div>
                 <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80 space-y-2">
-                  {request.poshSection.hasPOSHConcern === true && (
+                  {poshSection.hasPOSHConcern === true && (
                     <div>
                       <span className="font-bold text-slate-600 block mb-1">POSH Concern:</span>
                       <p className="text-slate-700">Yes - matter disclosed</p>
                     </div>
                   )}
-                  {request.poshSection.disciplinaryAction && (
+                  {poshSection.disciplinaryAction && (
                     <div>
                       <span className="font-bold text-slate-600 block mb-1">Disciplinary / Responsible Action:</span>
-                      <p className="text-slate-700">{request.poshSection.disciplinaryAction}</p>
+                      <p className="text-slate-700">{poshSection.disciplinaryAction}</p>
                     </div>
                   )}
-                  {request.poshSection.responsibleAction && (
+                  {poshSection.responsibleAction && (
                     <div>
                       <span className="font-bold text-slate-600 block mb-1">Responsible Action:</span>
-                      <p className="text-slate-700">{request.poshSection.responsibleAction}</p>
+                      <p className="text-slate-700">{poshSection.responsibleAction}</p>
                     </div>
                   )}
-                  {request.poshSection.handledBy && (
+                  {poshSection.handledBy && (
                     <div>
                       <span className="font-bold text-slate-600 block mb-1">Handled By:</span>
-                      <p className="text-slate-700">{request.poshSection.handledBy}</p>
+                      <p className="text-slate-700">{poshSection.handledBy}</p>
                     </div>
                   )}
                   <p className="text-[10px] text-rose-400/70 italic mt-2">
